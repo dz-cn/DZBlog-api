@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dz.cn.mapper.PostCategoryMapper">
+
+    <resultMap id="BaseResultMap" type="dz.cn.entity.DO.PostCategory">
+            <id property="id" column="id" />
+            <result property="category" column="category" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,category
+    </sql>
+
+    <select id="searchCategories" resultType="dz.cn.entity.VO.SearchTagOrCategory">
+        select id, category as value from post_category where category like concat('%',#{content},'%');
+    </select>
+
+    <select id="selectAllByCategory" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from post_category
+        where
+        category = #{category,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectAllCategory" resultType="dz.cn.entity.DO.PostCategory">
+        select
+            <include refid="Base_Column_List"/>
+        from post_category
+    </select>
+</mapper>

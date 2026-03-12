@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dz.cn.mapper.PostMapper">
+
+    <resultMap id="BaseResultMap" type="dz.cn.entity.DO.Post">
+            <id property="id" column="id" />
+            <result property="title" column="title" />
+            <result property="content" column="content" />
+            <result property="publishTime" column="publish_time" />
+            <result property="updateTime" column="update_time" />
+            <result property="summary" column="summary" />
+            <result property="cover" column="cover" />
+            <result property="viewCount" column="view_count" />
+            <result property="categoryId" column="category_id" />
+            <result property="tagId" column="tag_id" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,title,content,publish_time,update_time,summary,cover,view_count,
+        category_id,tag_id
+    </sql>
+
+    <select id="getPostList" resultType="dz.cn.entity.VO.GetPostsVO">
+        SELECT
+            p.id,
+            p.title,
+            p.publish_time AS publishTime,
+            p.summary,
+            p.cover,
+            pc.category,
+            pt.tag
+        FROM post p
+            LEFT JOIN post_category pc ON pc.id = p.category_id
+            LEFT JOIN post_tag pt ON pt.id = p.tag_id
+        <where>
+            <if test="ids != null">
+                p.category_id in (
+                <foreach item="id" collection="ids" separator=",">
+                    #{id}
+                </foreach>
+            )
+            </if>
+        </where>
+        ORDER BY p.publish_time DESC
+    </select>
+
+    <select id="getMaxLen" resultType="java.lang.Long">
+        SELECT MAX(CHAR_LENGTH(content)) FROM post
+    </select>
+
+    <select id="getPostAllWorldsCount" resultType="java.lang.Long">
+        SELECT SUM(CHAR_LENGTH(content)) FROM post
+    </select>
+
+    <select id="getPostInfoById" resultType="dz.cn.entity.VO.PostByIdVO">
+        SELECT
+            p.id,
+            p.title,
+            p.publish_time as publishTime,
+            p.update_time as updateTime,
+            pc.category,
+            pt.tag,
+            view_count AS viewCount,
+            CHAR_LENGTH(p.content) AS wordCount
+        FROM post p
+                 LEFT JOIN post_category pc ON pc.id = p.category_id
+                 LEFT JOIN post_tag pt ON pt.id = p.tag_id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="getPostContentById" resultType="java.lang.String">
+        SELECT content FROM post WHERE id = #{id}
+    </select>
+</mapper>

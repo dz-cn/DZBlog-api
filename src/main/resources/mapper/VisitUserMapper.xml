@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dz.cn.mapper.VisitUserMapper">
+
+    <resultMap id="BaseResultMap" type="dz.cn.entity.DO.VisitUser">
+            <id property="id" column="id" />
+            <result property="ip" column="ip" />
+            <result property="visitTime" column="visit_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,ip,visit_time
+    </sql>
+
+    <select id="getVisitUserByIp" resultType="dz.cn.entity.DO.VisitUser">
+        select id, ip, visit_time from visit_user where ip = #{ip};
+    </select>
+
+    <insert id="insertBatch">
+        insert into visit_user (ip, visit_time)
+        values
+        <foreach collection="visitUserCollection" item="item" separator=",">
+            (#{item.ip,jdbcType=VARCHAR}, #{item.visitTime,jdbcType=TIMESTAMP})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        visit_time = VALUES(visit_time)
+    </insert>
+</mapper>

@@ -1,0 +1,88 @@
+spring:
+  # MySQL配置文件
+  datasource:
+    url: jdbc:mysql://localhost:3306/DZBlog?serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  ai:
+    ollama:
+      chat:
+        model: qwen3:8b
+      base-url: http://localhost:11434
+
+  data:
+    # Redis 的配置
+    redis:
+      host: localhost
+      port: 6379
+      password: root
+      database: 7
+      timeout: 10000
+      jedis:
+        pool:
+          max-active: 50
+
+  servlet:
+    multipart:
+      #控制整个请求的大小，包括所有表单字段和文件数据。默认为10MB
+      max-request-size: 5000MB
+      #控制单个文件的大小，默认为1MB
+      max-file-size: 1000MB
+
+  kafka:
+    bootstrap-servers: localhost:9092 # 配置kafka的地址，如果是集群的话，可以使用逗号分隔
+    listener:
+      ack-mode: manual_immediate
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer # 设置消费者的序列化器
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer # 设置消息值的序列化器
+      acks: 1 # 一般选择1，兼顾可靠性和吞吐量，如果想要更高的吞吐量设置为0，如果想要更高的可靠性设置-1
+    consumer:
+      auto-offset-reset: earliest # 设置为 earliest，表示消费者从最早可用的消息开始消费，即从分区的起始位置开始读取消息
+      enable-auto-commit: false # 设置为false，表示消费者不自动提交，为了避免数据重复和丢失，一般都是手动提交
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer # 配置消费者序列化器
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer # 配置消费者序列化器
+      group-id: "dz-blog"
+    topicName: "DZBlog"
+
+
+# SQL日志
+mybatis-plus:
+  configuration:
+    # 开启SQL日志
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    call-setters-on-nulls: true
+
+# tomcat配置
+server:
+  port: 8080
+#   ssl:
+#     enabled: true
+#     key-store: classpath:ssl/api.weilai.team.pfx # 用于本地运行
+#     key-store: /ssl/api.weilai.team.pfx
+#     key-store-password: oxumerg8
+#     key-store-type: PKCS12
+
+# redis 缓存统一配置
+redis-cache:
+  time: 3
+  unit: HOURS
+  retry: 3
+
+# 日志基础配置
+logging:
+  # 日志级别（可指定包名，如 com.example.demo=DEBUG）
+  level:
+    root: INFO  # 根日志级别
+  # 文件输出配置
+  file:
+    name: ./logs/app.log  # 日志文件路径（./ 表示项目根目录，也可写绝对路径如 /var/log/app.log）
+  # 日志文件滚动配置（防止单个文件过大）
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB  # 单个文件最大大小
+      max-history: 7       # 保留历史文件天数
+      total-size-cap: 100MB # 所有日志文件总大小上限
+      file-name-pattern: ./logs/app.%d{yyyy-MM-dd}.%i.log  # 滚动文件命名规则（按日期+序号）
